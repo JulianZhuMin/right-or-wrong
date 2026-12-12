@@ -139,7 +139,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '1.4';
+  var APP_VERSION = '1.5';
   var SPEED = 1;
   try { if (new URLSearchParams(location.search).get('fast') === '1') SPEED = 5; } catch (e) {}
   document.documentElement.style.setProperty('--spd', String(SPEED));
@@ -777,7 +777,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     els.btnTick.disabled = !on;
     els.btnCross.disabled = !on;
   }
-  function caption(t) { els.caption.textContent = t || ''; }
+  function caption(t, silent) {
+    if (silent) {
+      els.caption.setAttribute('aria-hidden', 'true');
+      els.caption.setAttribute('aria-live', 'off');
+    } else {
+      els.caption.removeAttribute('aria-hidden');
+      els.caption.setAttribute('aria-live', 'polite');
+    }
+    els.caption.textContent = t || '';
+  }
   function announce(t) { els.live.textContent = ''; setTimeout(function () { els.live.textContent = t; }, 20); }
 
   function showCover() {
@@ -840,12 +849,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 
     if (!correct) {
       setChoices(false);
-      caption('再諗諗');
+      caption('再諗一諗', true);
       await sayClip('uhoh', 700);
-      // stay on same scene
+      // stay on same scene; keep 再諗一諗 on screen, but do not speak it
       setChoices(true);
-      caption(scene.desc);
-      announce('再諗一諗');
       return;
     }
 
