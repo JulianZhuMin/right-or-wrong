@@ -139,7 +139,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '1.2';
+  var APP_VERSION = '1.3';
   var SPEED = 1;
   try { if (new URLSearchParams(location.search).get('fast') === '1') SPEED = 5; } catch (e) {}
   document.documentElement.style.setProperty('--spd', String(SPEED));
@@ -222,7 +222,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   var clipData = {}, clipBuf = {}, clipState = {}, clipSrc = null;
   var CLIP_NAMES = ['ngam', 'mgoi', 'uhoh', 'cheer', 'yeah', 'houlek'];
   function clipUrl(name) {
-    var file = ({ ngam: 'ngam', mgoi: 'mgoi', uhoh: 'uhoh', cheer: 'sfx-cheer', yeah: 'yeah', houlek: 'houlek-baai' })[name];
+    var file = ({ ngam: 'ngam', mgoi: 'mgoi', uhoh: 'sfx-wrong', cheer: 'sfx-cheer-clap', yeah: 'yeah', houlek: 'houlek-baai' })[name];
     return './audio/' + file + '.mp3?v=' + encodeURIComponent(APP_VERSION);
   }
   function ensureAudio() {
@@ -285,31 +285,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   function playCheerBurst(n) {
     n = n || 1;
     log({ t: 'play', clip: 'cheer', n: n });
-    for (var i = 0; i < n; i++) {
-      (function (delay) {
-        setTimeout(function () {
-          if (!ensureAudio() || !clipBuf.cheer) return;
-          try {
-            var src = ctx.createBufferSource();
-            src.buffer = clipBuf.cheer;
-            var g = ctx.createGain();
-            g.gain.value = 0.85;
-            src.connect(g); g.connect(master);
-            src.start(0);
-          } catch (e) {}
-        }, delay);
-      })((i * 280) / SPEED);
-    }
-    if (clipBuf.yeah) {
-      setTimeout(function () {
-        try {
-          var src = ctx.createBufferSource();
-          src.buffer = clipBuf.yeah;
-          src.connect(master);
-          src.start(0);
-        } catch (e) {}
-      }, 120 / SPEED);
-    }
+    if (!ensureAudio() || !clipBuf.cheer) return;
+    try {
+      var src = ctx.createBufferSource();
+      src.buffer = clipBuf.cheer;
+      var g = ctx.createGain();
+      g.gain.value = 0.9;
+      src.connect(g); g.connect(master);
+      src.start(0);
+    } catch (e) {}
+    // 歡呼只用吹口哨同拍掌，唔再播「耶」。
   }
 
   function wait(ms, gen) {

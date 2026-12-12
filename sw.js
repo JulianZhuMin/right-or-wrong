@@ -1,9 +1,9 @@
-var CACHE = 'right-or-wrong-v1.2';
+var CACHE = 'right-or-wrong-v1.3';
 var ASSETS = [
   './', './index.html', './manifest.json', './icon.svg',
   './icon-180.png', './icon-192.png', './icon-512.png',
   './audio/ngam.mp3', './audio/mgoi.mp3', './audio/uhoh.mp3',
-  './audio/sfx-cheer.mp3', './audio/yeah.mp3', './audio/houlek-baai.mp3'
+  './audio/sfx-cheer-clap.mp3', './audio/sfx-wrong.mp3', './audio/houlek-baai.mp3'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
