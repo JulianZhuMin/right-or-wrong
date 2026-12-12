@@ -118,7 +118,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <div id="play" class="screen" hidden role="main" aria-label="遊戲畫面">
   <div id="play-top">
     <div id="sceneLabel">場景</div>
-    <div id="progress" aria-live="polite">1 / 7</div>
+    <div id="progress" aria-live="polite">1 / 9</div>
   </div>
   <div id="stage-wrap">
     <svg id="stage" viewBox="0 0 800 480" role="img" aria-label="場景畫面"></svg>
@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '1.6';
+  var APP_VERSION = '1.7';
   var SPEED = 1;
   try { if (new URLSearchParams(location.search).get('fast') === '1') SPEED = 5; } catch (e) {}
   document.documentElement.style.setProperty('--spd', String(SPEED));
@@ -189,7 +189,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     { id: 'boat', zh: '馬路上的船', en: 'Boat on the road', compliant: false, correct: 'cross',
       desc: '大人細路坐住架船喺馬路上面', fixZh: '船返去水面' },
     { id: 'scooter', zh: '馬路滑板車', en: 'Scooter on the road', compliant: false, correct: 'cross',
-      desc: '小朋友喺馬路中間踩滑板車', fixZh: '返回公園安全地方' }
+      desc: '小朋友喺馬路中間踩滑板車', fixZh: '返回公園安全地方' },
+    { id: 'lego', zh: '收納箱積木', en: 'Toys in the box', compliant: true, correct: 'tick',
+      desc: '打開嘅收納箱入面裝滿積木', fixZh: '' },
+    { id: 'seatbelt', zh: '巴士站安全帶', en: 'Seat belt at the bus stop', compliant: true, correct: 'tick',
+      desc: '巴士站座位上嘅小朋友已經扣好安全帶', fixZh: '' }
   ];
 
   var playList = SCENES.slice();
@@ -419,7 +423,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     T.animProgress = 0;
     currentMove = null;
     var fn = ({ slippers: drawSlippers, egg: drawEgg, diaper: drawDiaper, cupcake: drawCupcake,
-      banana: drawBanana, boat: drawBoat, scooter: drawScooter })[scene.id];
+      banana: drawBanana, boat: drawBoat, scooter: drawScooter, lego: drawLego, seatbelt: drawSeatbelt })[scene.id];
     var mv = fn(g, !!fixed);
     if (mv) {
       mv.id = scene.id;
@@ -533,6 +537,95 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       mv = { el: m2, from: P(PX(200), PY(Hd * 0.24 + 45)), to: P(PX(200), PY(Hd * 0.66 + (Hd * 0.34) * 0.5)), arc: 20 * L.s, label: lb };
     }
     return mv;
+  }
+
+
+  function brick(g, x, y, w, h, fill) {
+    rect(g, x, y, w, h, fill, Math.max(2, w * 0.12));
+    var stud = Math.max(2, w * 0.16);
+    g.appendChild(svgEl('circle', { cx: x + w * 0.32, cy: y + h * 0.28, r: stud, fill: '#ffffff', opacity: 0.45 }));
+    g.appendChild(svgEl('circle', { cx: x + w * 0.68, cy: y + h * 0.28, r: stud, fill: '#ffffff', opacity: 0.45 }));
+  }
+
+  function drawLego(g) {
+    if (!L.portrait) {
+      roomBgLand(g, '#e8dcc8', '#fff3e0');
+      var r = landRoot(g);
+      // open lid behind the box
+      r.appendChild(svgEl('path', { d: 'M250 250 L300 120 L560 120 L530 250 Z', fill: '#b3e5fc', stroke: '#4fc3f7', 'stroke-width': 4, opacity: 0.9 }));
+      rect(r, 230, 250, 340, 150, '#81d4fa', 16);
+      rect(r, 248, 268, 304, 114, '#e1f5fe', 10);
+      var colors = ['#ef5350', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc', '#ff7043', '#26c6da', '#ec407a'];
+      var spots = [[270,300],[330,292],[392,304],[454,294],[500,308],[286,346],[348,340],[410,348],[470,338],[310,318],[430,326]];
+      spots.forEach(function (p, i) { brick(r, p[0], p[1], 52, 34, colors[i % colors.length]); });
+      // front lip so the box reads as open
+      rect(r, 230, 368, 340, 32, '#4fc3f7', 10);
+      label(r, 40, 50, 28, '#5d4037', '積木喺收納箱入面');
+    } else {
+      var Hd = PH();
+      roomBgPort(g, '#e8dcc8', '#fff3e0', Hd * 0.68);
+      var top = Hd * 0.28;
+      g.appendChild(svgEl('path', { d: 'M' + PX(70) + ' ' + PY(top + 70) + ' L' + PX(110) + ' ' + PY(top - 40) + ' L' + PX(330) + ' ' + PY(top - 40) + ' L' + PX(310) + ' ' + PY(top + 70) + ' Z', fill: '#b3e5fc', stroke: '#4fc3f7', 'stroke-width': 4 * L.s }));
+      rect(g, PX(55), PY(top + 70), PX(290), PY(Hd * 0.32), '#81d4fa', 16 * L.s);
+      rect(g, PX(72), PY(top + 88), PX(256), PY(Hd * 0.24), '#e1f5fe', 10 * L.s);
+      var colors2 = ['#ef5350', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc', '#ff7043', '#26c6da', '#ec407a'];
+      var spots2 = [[90, top + 110],[160, top + 100],[230, top + 112],[120, top + 160],[190, top + 152],[250, top + 164],[150, top + 205],[220, top + 200]];
+      spots2.forEach(function (p, i) { brick(g, PX(p[0]), PY(p[1]), PX(58), PY(36), colors2[i % colors2.length]); });
+      rect(g, PX(55), PY(top + 70 + Hd * 0.26), PX(290), PY(28), '#4fc3f7', 10 * L.s);
+      label(g, PX(20), PY(52), portLabelSize(), '#5d4037', '積木喺收納箱入面');
+    }
+    return null;
+  }
+
+  function childOnSeat(g, x, y, k) {
+    // seated child; head joins the body, one hand rests on the fastened buckle
+    g.appendChild(svgEl('rect', { x: x - 16 * k, y: y - 8 * k, width: 32 * k, height: 28 * k, rx: 10 * k, fill: '#ffcc80' }));
+    g.appendChild(svgEl('rect', { x: x - 42 * k, y: y + 8 * k, width: 84 * k, height: 78 * k, rx: 22 * k, fill: '#42a5f5', stroke: '#1e88e5', 'stroke-width': 2 * k }));
+    g.appendChild(svgEl('circle', { cx: x, cy: y - 36 * k, r: 30 * k, fill: '#ffcc80', stroke: '#8d6e63', 'stroke-width': 2.5 * k }));
+    g.appendChild(svgEl('circle', { cx: x - 10 * k, cy: y - 40 * k, r: 3.4 * k, fill: '#3b2f2a' }));
+    g.appendChild(svgEl('circle', { cx: x + 10 * k, cy: y - 40 * k, r: 3.4 * k, fill: '#3b2f2a' }));
+    g.appendChild(svgEl('path', { d: 'M' + (x - 11 * k) + ' ' + (y - 26 * k) + ' Q' + x + ' ' + (y - 16 * k) + ' ' + (x + 11 * k) + ' ' + (y - 26 * k), fill: 'none', stroke: '#6d4c41', 'stroke-width': 2.6 * k, 'stroke-linecap': 'round' }));
+    // arms
+    g.appendChild(svgEl('path', { d: 'M' + (x - 36 * k) + ' ' + (y + 22 * k) + ' Q' + (x - 18 * k) + ' ' + (y + 48 * k) + ' ' + (x - 6 * k) + ' ' + (y + 52 * k), fill: 'none', stroke: '#ffcc80', 'stroke-width': 12 * k, 'stroke-linecap': 'round' }));
+    g.appendChild(svgEl('path', { d: 'M' + (x + 36 * k) + ' ' + (y + 22 * k) + ' Q' + (x + 20 * k) + ' ' + (y + 46 * k) + ' ' + (x + 8 * k) + ' ' + (y + 52 * k), fill: 'none', stroke: '#ffcc80', 'stroke-width': 12 * k, 'stroke-linecap': 'round' }));
+    // fastened seat belt
+    g.appendChild(svgEl('path', { d: 'M' + (x - 38 * k) + ' ' + (y + 16 * k) + ' L' + (x + 30 * k) + ' ' + (y + 70 * k), stroke: '#263238', 'stroke-width': 9 * k, 'stroke-linecap': 'round' }));
+    g.appendChild(svgEl('path', { d: 'M' + (x + 38 * k) + ' ' + (y + 18 * k) + ' L' + (x - 6 * k) + ' ' + (y + 66 * k), stroke: '#37474f', 'stroke-width': 9 * k, 'stroke-linecap': 'round' }));
+    g.appendChild(svgEl('rect', { x: x - 16 * k, y: y + 48 * k, width: 30 * k, height: 20 * k, rx: 4 * k, fill: '#ffca28', stroke: '#f57f17', 'stroke-width': 2 * k }));
+    g.appendChild(svgEl('ellipse', { cx: x + 1 * k, cy: y + 50 * k, rx: 13 * k, ry: 8 * k, fill: '#ffcc80', stroke: '#8d6e63', 'stroke-width': 2 * k }));
+  }
+
+  function drawSeatbelt(g) {
+    if (!L.portrait) {
+      rect(g, 0, 0, L.W, L.H, '#b3e5fc');
+      rect(g, 0, LY(340), L.W, L.H - LY(340), '#cfd8dc');
+      var r = landRoot(g);
+      // bus stop sign and shelter
+      rect(r, 70, 70, 14, 280, '#546e7a', 4);
+      rect(r, 40, 48, 120, 70, '#1565c0', 10);
+      label(r, 58, 94, 28, '#fff', '巴士站');
+      rect(r, 250, 150, 420, 18, '#90a4ae', 6);
+      rect(r, 250, 168, 420, 120, '#eceff1', 8);
+      rect(r, 230, 286, 460, 28, '#78909c', 8);
+      rect(r, 250, 314, 22, 70, '#607d8b');
+      rect(r, 648, 314, 22, 70, '#607d8b');
+      childOnSeat(r, 460, 230, 1.15);
+      label(r, 300, 50, 28, '#37474f', '巴士站');
+    } else {
+      var Hd = PH();
+      rect(g, 0, 0, L.W, L.H, '#b3e5fc');
+      rect(g, 0, PY(Hd * 0.78), L.W, L.H - PY(Hd * 0.78), '#cfd8dc');
+      rect(g, PX(36), PY(Hd * 0.16), PX(12), PY(Hd * 0.58), '#546e7a', 4 * L.s);
+      rect(g, PX(16), PY(Hd * 0.12), PX(120), PY(58), '#1565c0', 10 * L.s);
+      label(g, PX(32), PY(Hd * 0.12 + 40), Math.max(18, 26 * L.s), '#fff', '巴士站');
+      var sy = Hd * 0.46;
+      rect(g, PX(70), PY(sy), PX(280), PY(18), '#90a4ae', 6 * L.s);
+      rect(g, PX(70), PY(sy + 18), PX(280), PY(Hd * 0.2), '#eceff1', 8 * L.s);
+      rect(g, PX(54), PY(sy + 18 + Hd * 0.2), PX(312), PY(24), '#78909c', 8 * L.s);
+      childOnSeat(g, PX(210), PY(sy + 36), 1.35 * L.s);
+      label(g, PX(20), PY(52), portLabelSize(), '#37474f', '巴士站');
+    }
+    return null;
   }
 
   function drawEgg(g) {
