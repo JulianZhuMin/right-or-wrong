@@ -1,4 +1,4 @@
-var CACHE = 'right-or-wrong-v1.3';
+var CACHE = 'right-or-wrong-v1.4';
 var ASSETS = [
   './', './index.html', './manifest.json', './icon.svg',
   './icon-180.png', './icon-192.png', './icon-512.png',
