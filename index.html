@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '1.7';
+  var APP_VERSION = '1.8';
   var SPEED = 1;
   try { if (new URLSearchParams(location.search).get('fast') === '1') SPEED = 5; } catch (e) {}
   document.documentElement.style.setProperty('--spd', String(SPEED));
@@ -628,6 +628,54 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     return null;
   }
 
+  function eggBowl(p, k) {
+    function n(v) { return (v * k).toFixed(2); }
+    function add(name, a) { var e = svgEl(name, a); p.appendChild(e); return e; }
+    var line = '#b6a79b', blue = '#90caf9';
+    var sw = Math.max(1.5, 2.6 * k);
+    // soft shadow on the table
+    add('ellipse', { cx: 0, cy: n(1), rx: n(66), ry: n(7), fill: '#6d4c41', opacity: 0.16 });
+    // small foot
+    add('path', { d: 'M' + n(-27) + ' ' + n(-13) + ' L' + n(-29) + ' ' + n(-5) + ' Q' + n(-29) + ' ' + n(0) + ' ' + n(-23) + ' ' + n(0) +
+      ' L' + n(23) + ' ' + n(0) + ' Q' + n(29) + ' ' + n(0) + ' ' + n(29) + ' ' + n(-5) + ' L' + n(27) + ' ' + n(-13) + ' Z',
+      fill: '#f3ebdf', stroke: line, 'stroke-width': sw, 'stroke-linejoin': 'round' });
+    // bowl body: from rim sides curving down to a rounded bottom
+    add('path', { d: 'M' + n(-88) + ' ' + n(-76) + ' C' + n(-87) + ' ' + n(-36) + ' ' + n(-56) + ' ' + n(-11) + ' 0 ' + n(-11) +
+      ' C' + n(56) + ' ' + n(-11) + ' ' + n(87) + ' ' + n(-36) + ' ' + n(88) + ' ' + n(-76) + ' Z',
+      fill: '#fdf9f2', stroke: line, 'stroke-width': sw, 'stroke-linejoin': 'round' });
+    // gentle shading on the lower right of the body
+    add('path', { d: 'M' + n(88) + ' ' + n(-76) + ' C' + n(87) + ' ' + n(-36) + ' ' + n(56) + ' ' + n(-11) + ' 0 ' + n(-11) +
+      ' C' + n(30) + ' ' + n(-14) + ' ' + n(58) + ' ' + n(-38) + ' ' + n(64) + ' ' + n(-76) + ' Z', fill: '#f1e7da' });
+    // soft highlight on the left of the body
+    add('path', { d: 'M' + n(-72) + ' ' + n(-66) + ' C' + n(-70) + ' ' + n(-44) + ' ' + n(-58) + ' ' + n(-28) + ' ' + n(-40) + ' ' + n(-21),
+      fill: 'none', stroke: '#ffffff', 'stroke-width': n(6), 'stroke-linecap': 'round', opacity: 0.9 });
+    // pale blue band just under the rim
+    add('path', { d: 'M' + n(-86) + ' ' + n(-66) + ' C' + n(-80) + ' ' + n(-55) + ' ' + n(-50) + ' ' + n(-48) + ' 0 ' + n(-48) +
+      ' C' + n(50) + ' ' + n(-48) + ' ' + n(80) + ' ' + n(-55) + ' ' + n(86) + ' ' + n(-66),
+      fill: 'none', stroke: blue, 'stroke-width': n(4.5), 'stroke-linecap': 'round' });
+    // rim: outer ellipse with pale blue edge, inner opening
+    add('ellipse', { cx: 0, cy: n(-76), rx: n(88), ry: n(27), fill: '#fffdf9', stroke: blue, 'stroke-width': n(4) });
+    add('ellipse', { cx: 0, cy: n(-75), rx: n(76), ry: n(20), fill: '#ecdfcf' });
+    // inner shadow at the back of the bowl
+    add('path', { d: 'M' + n(-70) + ' ' + n(-79) + ' A' + n(72) + ' ' + n(18) + ' 0 0 1 ' + n(70) + ' ' + n(-79) +
+      ' A' + n(62) + ' ' + n(11) + ' 0 0 0 ' + n(-70) + ' ' + n(-79) + ' Z', fill: '#dccbb7' });
+    // peeled boiled egg, standing slightly tilted, nestled in the bowl
+    var egg = group(p, { transform: 'rotate(-12)' });
+    egg.appendChild(svgEl('path', { d: 'M0 ' + n(-122) + ' C' + n(18) + ' ' + n(-122) + ' ' + n(29) + ' ' + n(-100) + ' ' + n(29) + ' ' + n(-82) +
+      ' C' + n(29) + ' ' + n(-66) + ' ' + n(16) + ' ' + n(-58) + ' 0 ' + n(-58) +
+      ' C' + n(-16) + ' ' + n(-58) + ' ' + n(-29) + ' ' + n(-66) + ' ' + n(-29) + ' ' + n(-82) +
+      ' C' + n(-29) + ' ' + n(-100) + ' ' + n(-18) + ' ' + n(-122) + ' 0 ' + n(-122) + ' Z',
+      fill: '#fffdf7', stroke: '#cfc2b0', 'stroke-width': sw }));
+    egg.appendChild(svgEl('path', { d: 'M' + n(-12) + ' ' + n(-110) + ' C' + n(-19) + ' ' + n(-102) + ' ' + n(-21) + ' ' + n(-92) + ' ' + n(-20) + ' ' + n(-84),
+      fill: 'none', stroke: '#ffffff', 'stroke-width': n(5), 'stroke-linecap': 'round' }));
+    egg.appendChild(svgEl('path', { d: 'M' + n(16) + ' ' + n(-72) + ' C' + n(10) + ' ' + n(-64) + ' ' + n(2) + ' ' + n(-62) + ' ' + n(-6) + ' ' + n(-63),
+      fill: 'none', stroke: '#efe6d8', 'stroke-width': n(4), 'stroke-linecap': 'round' }));
+    // front rim overlaps the egg so it looks inside the bowl
+    add('path', { d: 'M' + n(-88) + ' ' + n(-76) + ' A' + n(88) + ' ' + n(27) + ' 0 0 0 ' + n(88) + ' ' + n(-76) +
+      ' L' + n(76) + ' ' + n(-75) + ' A' + n(76) + ' ' + n(20) + ' 0 0 1 ' + n(-76) + ' ' + n(-75) + ' Z',
+      fill: '#fffdf9', stroke: blue, 'stroke-width': n(3.5), 'stroke-linejoin': 'round' });
+  }
+
   function drawEgg(g) {
     if (!L.portrait) {
       roomBgLand(g, '#d7ccc8', '#efebe9');
@@ -635,10 +683,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       rect(r, 180, 260, 440, 28, '#a1887f', 6);
       rect(r, 220, 288, 24, 100, '#8d6e63');
       rect(r, 556, 288, 24, 100, '#8d6e63');
-      r.appendChild(svgEl('ellipse', { cx: 400, cy: 250, rx: 70, ry: 22, fill: '#90caf9' }));
-      r.appendChild(svgEl('path', { d: 'M330 250 Q400 310 470 250', fill: '#64b5f6' }));
-      r.appendChild(svgEl('ellipse', { cx: 400, cy: 235, rx: 34, ry: 26, fill: '#fffde7' }));
-      r.appendChild(svgEl('ellipse', { cx: 400, cy: 235, rx: 14, ry: 12, fill: '#ffe082' }));
+      eggBowl(group(r, { transform: 'translate(400,264)' }), 1.5);
       label(r, 40, 50, 28, '#5d4037', '雞蛋喺碗入面');
     } else {
       var Hd = PH();
@@ -647,11 +692,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       rect(g, PX(30), PY(ty), PX(340), PY(30), '#a1887f', 6 * L.s);
       rect(g, PX(60), PY(ty + 30), PX(26), PY(Hd * 0.7 - ty - 30 + Hd * 0.08), '#8d6e63');
       rect(g, PX(314), PY(ty + 30), PX(26), PY(Hd * 0.7 - ty - 30 + Hd * 0.08), '#8d6e63');
-      var by = ty - 10, k = 1.55;
-      g.appendChild(svgEl('ellipse', { cx: PX(200), cy: PY(by), rx: PX(70 * k), ry: PY(22 * k), fill: '#90caf9' }));
-      g.appendChild(svgEl('path', { d: 'M' + PX(200 - 70 * k) + ' ' + PY(by) + ' Q' + PX(200) + ' ' + PY(by + 60 * k) + ' ' + PX(200 + 70 * k) + ' ' + PY(by), fill: '#64b5f6' }));
-      g.appendChild(svgEl('ellipse', { cx: PX(200), cy: PY(by - 16 * k), rx: PX(34 * k), ry: PY(27 * k), fill: '#fffde7', stroke: '#e0d9a6', 'stroke-width': 2 * L.s }));
-      g.appendChild(svgEl('ellipse', { cx: PX(200), cy: PY(by - 16 * k), rx: PX(14 * k), ry: PY(12 * k), fill: '#ffe082' }));
+      eggBowl(group(g, { transform: 'translate(' + PX(200) + ',' + PY(ty + 3) + ')' }), 1.6 * L.s);
       label(g, PX(20), PY(52), portLabelSize(), '#5d4037', '雞蛋喺碗入面');
     }
     return null;
