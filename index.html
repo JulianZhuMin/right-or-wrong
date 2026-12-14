@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '1.8';
+  var APP_VERSION = '1.9';
   var SPEED = 1;
   try { if (new URLSearchParams(location.search).get('fast') === '1') SPEED = 5; } catch (e) {}
   document.documentElement.style.setProperty('--spd', String(SPEED));
@@ -683,7 +683,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       rect(r, 180, 260, 440, 28, '#a1887f', 6);
       rect(r, 220, 288, 24, 100, '#8d6e63');
       rect(r, 556, 288, 24, 100, '#8d6e63');
-      eggBowl(group(r, { transform: 'translate(400,264)' }), 1.5);
+      eggBowl(group(r, { transform: 'translate(400,264)' }), 0.83);
       label(r, 40, 50, 28, '#5d4037', '雞蛋喺碗入面');
     } else {
       var Hd = PH();
@@ -692,7 +692,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       rect(g, PX(30), PY(ty), PX(340), PY(30), '#a1887f', 6 * L.s);
       rect(g, PX(60), PY(ty + 30), PX(26), PY(Hd * 0.7 - ty - 30 + Hd * 0.08), '#8d6e63');
       rect(g, PX(314), PY(ty + 30), PX(26), PY(Hd * 0.7 - ty - 30 + Hd * 0.08), '#8d6e63');
-      eggBowl(group(g, { transform: 'translate(' + PX(200) + ',' + PY(ty + 3) + ')' }), 1.6 * L.s);
+      eggBowl(group(g, { transform: 'translate(' + PX(200) + ',' + PY(ty + 3) + ')' }), 0.63 * L.s);
       label(g, PX(20), PY(52), portLabelSize(), '#5d4037', '雞蛋喺碗入面');
     }
     return null;
