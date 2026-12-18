@@ -118,7 +118,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <div id="play" class="screen" hidden role="main" aria-label="遊戲畫面">
   <div id="play-top">
     <div id="sceneLabel">場景</div>
-    <div id="progress" aria-live="polite">1 / 9</div>
+    <div id="progress" aria-live="polite">1 / 10</div>
   </div>
   <div id="stage-wrap">
     <svg id="stage" viewBox="0 0 800 480" role="img" aria-label="場景畫面"></svg>
@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '1.9';
+  var APP_VERSION = '1.10';
   var SPEED = 1;
   try { if (new URLSearchParams(location.search).get('fast') === '1') SPEED = 5; } catch (e) {}
   document.documentElement.style.setProperty('--spd', String(SPEED));
@@ -193,7 +193,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     { id: 'lego', zh: '收納箱積木', en: 'Toys in the box', compliant: true, correct: 'tick',
       desc: '打開嘅收納箱入面裝滿積木', fixZh: '' },
     { id: 'seatbelt', zh: '巴士站安全帶', en: 'Seat belt at the bus stop', compliant: true, correct: 'tick',
-      desc: '巴士站座位上嘅小朋友已經扣好安全帶', fixZh: '' }
+      desc: '巴士站座位上嘅小朋友已經扣好安全帶', fixZh: '' },
+    { id: 'tablet', zh: '企喺平板電腦', en: 'Standing on a tablet', compliant: false, correct: 'cross',
+      desc: '三四歲小朋友用一隻腳企喺床上面一部平板電腦上面', fixZh: '小朋友兩隻腳都企喺床上面' }
   ];
 
   var playList = SCENES.slice();
@@ -423,7 +425,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     T.animProgress = 0;
     currentMove = null;
     var fn = ({ slippers: drawSlippers, egg: drawEgg, diaper: drawDiaper, cupcake: drawCupcake,
-      banana: drawBanana, boat: drawBoat, scooter: drawScooter, lego: drawLego, seatbelt: drawSeatbelt })[scene.id];
+      banana: drawBanana, boat: drawBoat, scooter: drawScooter, lego: drawLego, seatbelt: drawSeatbelt,
+      tablet: drawTablet })[scene.id];
     var mv = fn(g, !!fixed);
     if (mv) {
       mv.id = scene.id;
@@ -873,10 +876,98 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     return mv;
   }
 
+
+  /* ---------- tablet on the bed: child stands with one foot on the tablet ---------- */
+  function tabletShape(g, cx, cy, k) {
+    // flat tablet lying on the bed, seen from the front and slightly above: wide rounded rectangle with a screen
+    var w = 96 * k, h = 46 * k;
+    g.appendChild(svgEl('ellipse', { cx: cx, cy: cy + h * 0.52, rx: w * 0.52, ry: 5 * k, fill: '#5d4037', opacity: 0.22 }));
+    g.appendChild(svgEl('rect', { x: cx - w / 2, y: cy - h / 2 + 5 * k, width: w, height: h, rx: 7 * k, fill: '#263238' }));
+    g.appendChild(svgEl('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 7 * k, fill: '#455a64', stroke: '#263238', 'stroke-width': 2 * k }));
+    g.appendChild(svgEl('rect', { x: cx - w / 2 + 8 * k, y: cy - h / 2 + 6 * k, width: w - 16 * k, height: h - 12 * k, rx: 3 * k, fill: '#81d4fa' }));
+    g.appendChild(svgEl('circle', { cx: cx - w / 2 + 4 * k, cy: cy, r: 1.8 * k, fill: '#cfd8dc' }));
+    g.appendChild(svgEl('path', { d: 'M' + (cx - w * 0.28) + ' ' + (cy + h * 0.22) + ' L' + (cx - w * 0.05) + ' ' + (cy - h * 0.28), stroke: '#e1f5fe', 'stroke-width': 3 * k, 'stroke-linecap': 'round', opacity: 0.8 }));
+  }
+  function standingChild(p, k, fixed) {
+    // 3-4 year old, peach skin and blue clothes like the other children; origin at the soles of the feet
+    var skin = '#ffcc80', line = '#8d6e63';
+    function add(n, a) { p.appendChild(svgEl(n, a)); }
+    // arms out a little for balance
+    add('path', { d: 'M' + (-15 * k) + ' ' + (-74 * k) + ' Q' + (-30 * k) + ' ' + (-64 * k) + ' ' + (-34 * k) + ' ' + (-50 * k), fill: 'none', stroke: skin, 'stroke-width': 9 * k, 'stroke-linecap': 'round' });
+    add('path', { d: 'M' + (15 * k) + ' ' + (-74 * k) + ' Q' + (30 * k) + ' ' + (-64 * k) + ' ' + (34 * k) + ' ' + (-50 * k), fill: 'none', stroke: skin, 'stroke-width': 9 * k, 'stroke-linecap': 'round' });
+    // legs: left foot always on the bed; right foot steps on the tablet (lifted onto it) until corrected
+    add('path', { d: 'M' + (-9 * k) + ' ' + (-44 * k) + ' L' + (-13 * k) + ' ' + (-8 * k), stroke: skin, 'stroke-width': 11 * k, 'stroke-linecap': 'round' });
+    if (fixed) {
+      p.lastLeg = svgEl('path', { d: 'M' + (9 * k) + ' ' + (-44 * k) + ' L' + (13 * k) + ' ' + (-8 * k), stroke: skin, 'stroke-width': 11 * k, 'stroke-linecap': 'round' });
+    } else {
+      p.lastLeg = svgEl('path', { d: 'M' + (9 * k) + ' ' + (-44 * k) + ' Q' + (22 * k) + ' ' + (-30 * k) + ' ' + (40 * k) + ' ' + (-14 * k), stroke: skin, 'stroke-width': 11 * k, 'stroke-linecap': 'round', fill: 'none' });
+    }
+    p.appendChild(p.lastLeg);
+    // shorts and shirt
+    add('rect', { x: -19 * k, y: -50 * k, width: 38 * k, height: 16 * k, rx: 5 * k, fill: '#1e88e5' });
+    add('rect', { x: -20 * k, y: -82 * k, width: 40 * k, height: 38 * k, rx: 12 * k, fill: '#42a5f5', stroke: '#1e88e5', 'stroke-width': 2 * k });
+    // feet (shoes)
+    add('ellipse', { cx: -15 * k, cy: -4 * k, rx: 12 * k, ry: 5 * k, fill: '#ef5350', stroke: '#b71c1c', 'stroke-width': 1.6 * k });
+    var rfoot;
+    if (fixed) rfoot = svgEl('ellipse', { cx: 15 * k, cy: -4 * k, rx: 12 * k, ry: 5 * k, fill: '#ef5350', stroke: '#b71c1c', 'stroke-width': 1.6 * k });
+    else rfoot = svgEl('ellipse', { cx: 42 * k, cy: -9 * k, rx: 12 * k, ry: 5 * k, fill: '#ef5350', stroke: '#b71c1c', 'stroke-width': 1.6 * k });
+    p.appendChild(rfoot);
+    p.stepParts = { leg: p.lastLeg, foot: rfoot, k: k };
+    // head with hair tuft, big eyes, smile
+    add('circle', { cx: 0, cy: -104 * k, r: 25 * k, fill: skin, stroke: line, 'stroke-width': 2.2 * k });
+    add('path', { d: 'M' + (-22 * k) + ' ' + (-112 * k) + ' Q' + (-14 * k) + ' ' + (-134 * k) + ' ' + (4 * k) + ' ' + (-128 * k) + ' Q' + (18 * k) + ' ' + (-132 * k) + ' ' + (23 * k) + ' ' + (-110 * k) + ' Q' + (10 * k) + ' ' + (-120 * k) + ' ' + (-4 * k) + ' ' + (-116 * k) + ' Q' + (-14 * k) + ' ' + (-112 * k) + ' ' + (-22 * k) + ' ' + (-112 * k) + ' Z', fill: '#5d4037' });
+    add('circle', { cx: -8 * k, cy: -104 * k, r: 3 * k, fill: '#3b2f2a' });
+    add('circle', { cx: 8 * k, cy: -104 * k, r: 3 * k, fill: '#3b2f2a' });
+    add('circle', { cx: -14 * k, cy: -97 * k, r: 3.2 * k, fill: '#ffab91', opacity: 0.8 });
+    add('circle', { cx: 14 * k, cy: -97 * k, r: 3.2 * k, fill: '#ffab91', opacity: 0.8 });
+    add('path', { d: 'M' + (-8 * k) + ' ' + (-94 * k) + ' Q0 ' + (-87 * k) + ' ' + (8 * k) + ' ' + (-94 * k), fill: 'none', stroke: '#6d4c41', 'stroke-width': 2.2 * k, 'stroke-linecap': 'round' });
+  }
+  // e = 0: right foot on the tablet; e = 1: right foot back on the bed beside the left foot
+  function setTabletStep(parts, e) {
+    if (!parts) return;
+    var k = parts.k;
+    var lift = Math.sin(Math.PI * e) * 10;
+    var fx = 42 + (15 - 42) * e, fy = -9 + 5 * e - lift;
+    parts.foot.setAttribute('cx', (fx * k).toFixed(2));
+    parts.foot.setAttribute('cy', (fy * k).toFixed(2));
+    var lx = 40 - 27 * e, ly = -14 + 6 * e - lift;
+    var cx = 22 - 11 * e, cy = -30 + 4 * e - lift * 0.5;
+    parts.leg.setAttribute('d', 'M' + (9 * k) + ' ' + (-44 * k) + ' Q' + (cx * k).toFixed(2) + ' ' + (cy * k).toFixed(2) + ' ' + (lx * k).toFixed(2) + ' ' + (ly * k).toFixed(2));
+  }
+  function drawTablet(g, fixed) {
+    var mv;
+    if (!L.portrait) {
+      roomBgLand(g, '#e8dcc8', '#fff3e0');
+      var r = landRoot(g);
+      bedLand(r, 230, 190);
+      // mattress top surface y=190, front face down to 260
+      tabletShape(r, 414, 186, 1);
+      var m = group(r, { id: 'mover', 'data-scene': 'tablet' });
+      standingChild(m, 1.05, fixed);
+      var lb = label(r, 40, 50, 28, '#5d4037', fixed ? '小朋友兩隻腳都企喺床上面' : '小朋友用一隻腳企喺平板電腦上面？');
+      mv = { el: m, from: P(330, 190), to: P(330, 190), arc: 0, label: lb, step: m.stepParts };
+    } else {
+      var Hd = PH();
+      roomBgPort(g, '#e8dcc8', '#fff3e0', Hd * 0.7);
+      var by = Hd * 0.44;
+      bedPort(g, 30, by, 340);
+      var kk = 340 / 260;
+      var k = 1.55;
+      tabletShape(g, PX(281), PY(by - 4), kk * 1.1);
+      var m2 = group(g, { id: 'mover', 'data-scene': 'tablet' });
+      standingChild(m2, k * L.s, fixed);
+      var lb2 = label(g, PX(200), PY(52), portLabelSize(), '#5d4037', fixed ? '小朋友兩隻腳都企喺床上面' : '一隻腳企喺平板電腦上面？');
+      lb2.setAttribute('text-anchor', 'middle');
+      mv = { el: m2, from: P(PX(160), PY(by)), to: P(PX(160), PY(by)), arc: 0, label: lb2, step: m2.stepParts };
+    }
+    return mv;
+  }
+
   /* ---------- return-to-place animation (about 1.6 s) ---------- */
   var FIX_LABEL = {
     slippers: '拖鞋喺床邊地下', diaper: '尿片入咗垃圾桶', cupcake: '蛋糕喺碟上面',
-    banana: '香蕉喺生果盤', boat: '船返咗水面', scooter: '返咗公園喇'
+    banana: '香蕉喺生果盤', boat: '船返咗水面', scooter: '返咗公園喇',
+    tablet: '小朋友兩隻腳都企喺床上面'
   };
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function animateFix(scene) {
@@ -902,6 +993,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
           s: 1 + (((to.s == null) ? 1 : to.s) - 1) * e
         };
         setPose(mv.el, p);
+        if (mv.step) setTabletStep(mv.step, e);
         if (mv.lid) mv.lid.setAttribute('transform', 'rotate(' + (-55 * Math.sin(Math.PI * e)).toFixed(2) + ' ' + (mv.lidBaseX || 0) + ' ' + (mv.lidBaseY || 0) + ')');
         T.animProgress = t;
         if (t < 1) { requestAnimationFrame(frame); return; }
